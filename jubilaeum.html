@@ -309,6 +309,14 @@
     .lightbox-nav.next{ right:0.4rem; }
   }
 
+  .bericht{ max-width:820px; margin:0 auto; background:var(--white); border:1px solid var(--line); overflow:hidden; }
+  .bericht img{ width:100%; height:auto; max-height:520px; object-fit:cover; display:block; cursor:zoom-in; }
+  .bericht .body{ padding:2.2rem 2.4rem 2.4rem; }
+  .bericht .date{ font-size:0.75rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--gold); font-weight:600; margin-bottom:0.5rem; display:block; }
+  .bericht h2{ font-size:1.7rem; margin-bottom:1rem; }
+  .bericht p{ color:var(--ink-soft); font-size:1rem; margin-bottom:0.9rem; }
+  .bericht p:last-child{ margin-bottom:0; }
+  @media (max-width:600px){ .bericht .body{ padding:1.5rem; } }
   .ablaufplan-block{ margin-top:4rem; padding-top:3rem; border-top:1px solid var(--line); }
   .ablaufplan-block .divider span:first-child{
     font-family:'Fraunces', serif; font-size:1.3rem; color:var(--green); white-space:nowrap;
@@ -642,32 +650,9 @@
   <section class="jubilaeum" id="jubilaeum-content">
     <div class="wrap">
 
-      <div class="jubilaeum-grid" style="grid-template-columns:1fr; justify-items:center;">
-        <div class="poster-visual reveal">
-          <div class="poster-frame" id="posterFrame">
-            <p class="empty-note" style="padding:3rem 1rem; text-align:center;">Plakat folgt</p>
-          </div>
-        </div>
-      </div>
-      <div class="ablaufplan-block reveal">
-        <div class="divider"><span>Ablaufplan</span><span class="line"></span></div>
-        <ul class="termine-list" id="ablaufplanList">
-          <li class="empty-note" style="list-style:none; padding:1rem 0;">Ablaufplan folgt in Kürze.</li>
-        </ul>
-      </div>
-      <div class="ablaufplan-block reveal">
-        <div class="divider"><span>Sternmarsch Treffpunkte</span><span class="line"></span></div>
-        <p style="color:var(--ink-soft); margin-bottom:1.3rem; max-width:560px;">Hier findet ihr alle Treffpunkte für den Sternmarsch auf einen Blick.</p>
-        <div class="map-embed">
-          <iframe
-            src="https://umap.openstreetmap.de/de/map/treffpunkte-sternmarsch-schutzenverein-oster_151994?scaleControl=false&miniMap=false&scrollWheelZoom=false&zoomControl=true&allowEdit=false&moreControl=true&searchControl=false&datalayersControl=true&onLoadPanel=none&captionBar=false"
-            allowfullscreen
-            loading="lazy"
-            title="Karte: Sternmarsch Treffpunkte Schützenverein Oster">
-          </iframe>
-        </div>
-        <a class="map-fallback-link" href="https://umap.openstreetmap.de/de/map/treffpunkte-sternmarsch-schutzenverein-oster_151994" target="_blank" rel="noopener">Karte in groß öffnen ↗</a>
-      </div>
+      <article class="bericht reveal" id="berichtBlock">
+        <p class="empty-note">Lade Bericht…</p>
+      </article>
       <div class="ablaufplan-block reveal">
         <div class="divider"><span>Galerie</span><span class="line"></span></div>
         <p style="color:var(--ink-soft); margin-bottom:1.3rem; max-width:560px;">Impressionen rund ums Jubiläumsjahr — zum Durchklicken oder in groß ansehen.</p>
@@ -717,7 +702,7 @@
   <button class="lightbox-nav next" id="lightboxNext" aria-label="Nächstes Bild">&#8250;</button>
   <figure>
     <img id="lightboxImg" src="" alt="">
-    <figcaption id="lightboxCaption">Plakat 375 Jahre Schützenverein Oster — zum Schließen irgendwo klicken</figcaption>
+    <figcaption id="lightboxCaption">Zum Schließen irgendwo klicken</figcaption>
   </figure>
 </div>
 
@@ -822,7 +807,37 @@
     })
     .catch(() => {});
 
-  // Jubiläum: Header-Bild, Plakat & Ablaufplan laden
+  // Bericht aus „Aktuelles“ laden
+  function formatParagraphs(text) {
+    return String(text || '')
+      .split(/\n\s*\n/)
+      .map(p => `<p>${p.trim().replace(/\n/g, '<br>')}</p>`)
+      .join('');
+  }
+  function loadBericht(wantedTitle) {
+    const box = document.getElementById('berichtBlock');
+    fetch('content/aktuelles.json')
+      .then(r => r.json())
+      .then(data => {
+        const items = (data.items || []).slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+        const wanted = (wantedTitle || '').trim().toLowerCase();
+        const post = wanted
+          ? items.find(i => (i.title || '').trim().toLowerCase() === wanted)
+          : items.find(i => /jubil/i.test(i.title || ''));
+        if (!post) { box.style.display = 'none'; return; }
+        const d = post.date ? new Date(post.date).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
+        box.innerHTML = `
+          ${post.image ? `<img src="${post.image}" alt="${post.title || ''}" style="object-position: center ${post.imagePosition || 'center'};">` : ''}
+          <div class="body">
+            <span class="date">${d}</span>
+            <h2>${post.title || ''}</h2>
+            ${formatParagraphs(post.text)}
+          </div>`;
+      })
+      .catch(() => { box.style.display = 'none'; });
+  }
+
+  // Jubiläum: Header-Bild und Bericht laden
   fetch('content/jubilaeum.json')
     .then(r => r.json())
     .then(data => {
@@ -832,29 +847,7 @@
         bg.style.backgroundPosition = `center ${data.heroImagePosition || 'center'}`;
         requestAnimationFrame(() => bg.classList.add('in'));
       }
-      const frame = document.getElementById('posterFrame');
-      if (data.posterImage) {
-        frame.innerHTML = `<img src="${data.posterImage}" alt="Plakat 375 Jahre Schützenverein Oster">`;
-      }
-      const list = document.getElementById('ablaufplanList');
-      const items = data.ablaufplan || [];
-      if (items.length) {
-        let html = '';
-        let lastTag = null;
-        items.forEach(a => {
-          if (a.tag && a.tag !== lastTag) {
-            html += `<li class="ablaufplan-day"><span>${a.tag}</span></li>`;
-            lastTag = a.tag;
-          }
-          html += `
-          <li class="termine-item">
-            <span class="termine-date">${a.time || ''}</span>
-            ${ringIcon}
-            <span class="termine-title">${a.title || ''}${a.sub ? `<span class="sub">${a.sub}</span>` : ''}</span>
-          </li>`;
-        });
-        list.innerHTML = html;
-      }
+      loadBericht(data.berichtTitel);
     })
     .catch(() => {});
 
@@ -894,11 +887,11 @@
     setTimeout(() => { lightbox.classList.remove('open'); lightboxImg.src = ''; }, 250);
   }
 
-  // Plakat → Lightbox (einzelnes Bild, keine Pfeile)
-  document.getElementById('posterFrame').addEventListener('click', (e) => {
+  // Bericht-Bild → Lightbox (einzelnes Bild)
+  document.getElementById('berichtBlock').addEventListener('click', (e) => {
     const img = e.target.closest('img');
     if (!img) return;
-    openLightbox([{ src: img.src }], 0, 'Plakat 375 Jahre Schützenverein Oster — zum Schließen irgendwo klicken');
+    openLightbox([{ src: img.src }], 0, 'Zum Schließen irgendwo klicken');
   });
 
   // Galerie → Lightbox (alle Bilder, mit Pfeilen), Klick auf Vorschaubild delegiert
@@ -927,7 +920,11 @@
     .then(r => r.json())
     .then(data => {
       const grid = document.getElementById('galleryGrid');
-      const items = data.items || [];
+      const items = (data.filenames || '')
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(name => 'content/uploads/' + name);
       if (!items.length) { grid.innerHTML = '<p class="empty-note">Noch keine Bilder in der Galerie.</p>'; return; }
       grid.innerHTML = items.map(src => `<img src="${src}" alt="Galeriebild" loading="lazy">`).join('');
     })
