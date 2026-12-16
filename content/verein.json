@@ -425,6 +425,11 @@
         "typ": "Königspaar",
         "name": "Bernhard Kockmann † & Mathilde Kockmann †"
       }
-    ]
+    ],
+    "aktuellesKaiserpaar": {
+      "jahr": "2026",
+      "name": "Michell und Lisa Brillert",
+      "photo": "/content/uploads/_a748807.avif"
+    }
   }
 }
