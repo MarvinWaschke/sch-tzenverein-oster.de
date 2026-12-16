@@ -133,7 +133,16 @@ collections:
             name: "koenige"
             widget: "object"
             fields:
-              - label: "Amtierendes Paar"
+              - label: "Amtierendes Kaiserpaar"
+                name: "aktuellesKaiserpaar"
+                widget: "object"
+                required: false
+                fields:
+                  - { label: "Jahr", name: "jahr", widget: "string", required: false }
+                  - { label: "Name(n)", name: "name", widget: "string", required: false }
+                  - { label: "Bild", name: "photo", widget: "image", required: false }
+                  - { label: "Bildausschnitt", name: "photoPosition", widget: "select", options: [{label: "Oben", value: "top"}, {label: "Mitte", value: "center"}, {label: "Unten", value: "bottom"}], default: "center", required: false }
+              - label: "Amtierendes Königspaar"
                 name: "aktuellesPaar"
                 widget: "object"
                 fields:
@@ -177,12 +186,11 @@ collections:
         label: "Galerie"
         name: "galerie"
         fields:
-          - label: "Bilder"
-            name: "items"
-            widget: "list"
+          - label: "Dateinamen der Bilder"
+            name: "filenames"
+            widget: "text"
             required: false
-            hint: "Beim Bild-Auswählen kannst du im Medien-Fenster mehrere Dateien gleichzeitig markieren (Strg/Cmd gedrückt halten oder Mehrfachauswahl-Button) — dann wird für jedes Bild automatisch ein Eintrag angelegt."
-            field: { label: "Bild", name: "image", widget: "image" }
+            hint: "WICHTIG: Bilder NICHT hier hochladen, sondern vorher direkt bei GitHub in einem Rutsch in den Ordner content/uploads/ hochladen (Mehrfachauswahl möglich). Hier dann pro Zeile nur den Dateinamen eintragen, z.B.:\nfest2026-1.jpg\nfest2026-2.jpg\nfest2026-3.jpg"
 
   - name: "einstellungen"
     label: "Einstellungen"
