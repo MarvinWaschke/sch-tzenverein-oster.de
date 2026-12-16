@@ -920,11 +920,14 @@
     .then(r => r.json())
     .then(data => {
       const grid = document.getElementById('galleryGrid');
-      const items = (data.filenames || '')
-        .split('\n')
-        .map(s => s.trim())
-        .filter(Boolean)
-        .map(name => 'content/uploads/' + name);
+      const norm = v => {
+        v = String(v || '').trim();
+        if (!v) return '';
+        return (v.startsWith('/') || v.startsWith('http') || v.startsWith('content/')) ? v : 'content/uploads/' + v;
+      };
+      const fromList = (Array.isArray(data.items) ? data.items : []).map(x => norm(typeof x === 'string' ? x : (x && x.image)));
+      const fromNames = String(data.filenames || '').split('\n').map(norm);
+      const items = [...fromList, ...fromNames].filter(Boolean);
       if (!items.length) { grid.innerHTML = '<p class="empty-note">Noch keine Bilder in der Galerie.</p>'; return; }
       grid.innerHTML = items.map(src => `<img src="${src}" alt="Galeriebild" loading="lazy">`).join('');
     })
