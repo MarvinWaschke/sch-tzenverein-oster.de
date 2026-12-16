@@ -668,6 +668,14 @@
       <div class="verein-block reveal">
         <h3 class="verein-block-title">Könige &amp; Kaiser</h3>
 
+        <div class="koenige-current kaiser-current" id="kaiserCurrent" style="margin-bottom:2.5rem;">
+          <div class="group-photo koenige-photo" id="kaiserPhoto"><span class="empty-note">Bild folgt</span></div>
+          <div>
+            <span class="eyebrow" id="kaiserJahr">Amtierendes Kaiserpaar</span>
+            <div class="koenige-name" id="kaiserName">Name folgt</div>
+          </div>
+        </div>
+
         <div class="koenige-current" id="koenigeCurrent">
           <div class="group-photo koenige-photo" id="koenigePhoto"><span class="empty-note">Bild folgt</span></div>
           <div>
@@ -863,6 +871,12 @@
       }
       if (data.koenige) {
         const k = data.koenige;
+        if (k.aktuellesKaiserpaar) {
+          const kp = k.aktuellesKaiserpaar;
+          renderPhoto('kaiserPhoto', kp.photo, kp.name, kp.photoPosition);
+          document.getElementById('kaiserJahr').textContent = `Amtierendes Kaiserpaar ${kp.jahr || ''}`.trim();
+          document.getElementById('kaiserName').textContent = kp.name || 'Name folgt';
+        }
         if (k.aktuellesPaar) {
           renderPhoto('koenigePhoto', k.aktuellesPaar.photo, k.aktuellesPaar.name, k.aktuellesPaar.photoPosition);
           document.getElementById('koenigeJahr').textContent = `${k.aktuellesPaar.typ || 'Königspaar'} ${k.aktuellesPaar.jahr || ''}`;
