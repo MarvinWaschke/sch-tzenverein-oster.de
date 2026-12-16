@@ -187,11 +187,16 @@ collections:
         label: "Galerie"
         name: "galerie"
         fields:
-          - label: "Dateinamen der Bilder"
+          - label: "Galerie-Bilder"
+            name: "items"
+            widget: "list"
+            required: false
+            field: { label: "Bild", name: "image", widget: "image" }
+          - label: "Zusätzliche Dateinamen (optional)"
             name: "filenames"
             widget: "text"
             required: false
-            hint: "WICHTIG: Bilder NICHT hier hochladen, sondern vorher direkt bei GitHub in einem Rutsch in den Ordner content/uploads/ hochladen (Mehrfachauswahl möglich). Hier dann pro Zeile nur den Dateinamen eintragen, z.B.:\nfest2026-1.jpg\nfest2026-2.jpg\nfest2026-3.jpg"
+            hint: "Optional: Bilder, die vorher direkt bei GitHub in content/uploads/ hochgeladen wurden. Pro Zeile ein Dateiname."
 
   - name: "einstellungen"
     label: "Einstellungen"
